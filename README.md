@@ -3,7 +3,7 @@
 Official documentation, scoring methodology, and static preview repository for **[MonkeyTypeX](https://monkeytypex.com/)** — a zero-latency, distraction-free online typing speed test engineered in pure Vanilla JavaScript.
 
 🔗 **Live Typing Test:** [https://monkeytypex.com/](https://monkeytypex.com/)  
-📄 **GitHub Pages Docs & Preview:** `https://<your-username>.github.io/<your-repo-name>/`
+📄 **GitHub Pages Docs & Preview:** [`https://<your-username>.github.io/<your-repo-name>/`](https://monkeytypex007.github.io/MonkeyTypeX.com/)
 
 ---
 
