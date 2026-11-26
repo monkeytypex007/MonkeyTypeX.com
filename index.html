@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MonkeyTypeX – Minimalist Typing Speed Test &amp; WPM Practice (Docs &amp; Preview)</title>
+  <meta name="description" content="Explore MonkeyTypeX, a zero-latency, privacy-first online typing speed test. Track Net WPM, Raw WPM, accuracy, and consistency across 15s, 30s, and 60s modes." />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="MonkeyTypeX – Minimalist Typing Speed Test &amp; WPM Telemetry" />
+  <meta property="og:description" content="Zero-framework latency, Web Audio mechanical switch acoustics, and pure client-side WPM analytics." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://monkeytypex.com/" />
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "MonkeyTypeX",
+    "url": "https://monkeytypex.com/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "All",
+    "description": "A minimalist, distraction-free online typing speed test and touch typing trainer built with pure Vanilla JavaScript.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #323437;
+      --bg-alt: #2c2e31;
+      --border: #3c3e42;
+      --text: #d1d0c5;
+      --sub: #8a8d91;
+      --accent: #e2b714;
+      --error: #ca4754;
+      --radius: 8px;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      padding: 0 1.25rem;
+    }
+
+    a { color: var(--accent); text-decoration: none; transition: opacity 0.2s; }
+    a:hover { opacity: 0.85; text-decoration: underline; }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.75rem 0;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+    .brand span { color: var(--accent); }
+
+    nav { display: flex; gap: 1.5rem; font-size: 0.95rem; flex-wrap: wrap; }
+    nav a { color: var(--sub); font-weight: 500; }
+    nav a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    .hero { text-align: center; padding: 3rem 0 2rem; }
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.5px;
+    }
+    .hero p {
+      color: var(--sub);
+      max-width: 700px;
+      margin: 0 auto 2rem;
+      font-size: 1.05rem;
+    }
+
+    /* Static Typing Test Preview Box */
+    .preview-wrapper {
+      background: var(--bg-alt);
+      border: 1px solid #3f4247;
+      border-radius: var(--radius);
+      padding: 1.5rem 2rem 2rem;
+      margin-bottom: 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: center;
+      gap: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--sub);
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+    }
+    .toolbar .active { color: var(--accent); font-weight: 700; }
+
+    .typing-area {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      line-height: 1.9;
+      color: var(--sub);
+      text-align: left;
+      user-select: none;
+      filter: blur(0.35px);
+    }
+    .typing-area .done { color: var(--text); }
+    .typing-area .err { color: var(--error); text-decoration: underline; }
+    .typing-area .caret {
+      display: inline-block;
+      width: 2px;
+      height: 1.35rem;
+      background: var(--accent);
+      vertical-align: middle;
+      margin-right: 1px;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+
+    .preview-overlay {
+      margin-top: 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-top: 1.25rem;
+      border-top: 1px dashed #3f4247;
+    }
+    .preview-badge {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--sub);
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background: var(--accent);
+      color: #1e1f22;
+      font-weight: 700;
+      padding: 0.75rem 1.45rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      text-decoration: none;
+    }
+    .btn-primary:hover { opacity: 0.9; text-decoration: none; }
+
+    /* Sections */
+    section { padding: 2.25rem 0; border-top: 1px solid var(--border); }
+    h2 {
+      font-size: 1.45rem;
+      margin-bottom: 1rem;
+      color: var(--text);
+      font-family: var(--font-mono);
+    }
+    h2 span { color: var(--accent); }
+    section p { margin-bottom: 1rem; color: #c4c3b8; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.25rem;
+    }
+    .card {
+      background: var(--bg-alt);
+      padding: 1.35rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .card h3 {
+      font-size: 1.05rem;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      font-family: var(--font-mono);
+    }
+    .card p { font-size: 0.92rem; color: #b8b7ad; margin-bottom: 0; }
+
+    .formula-box {
+      background: var(--bg-alt);
+      border-left: 3px solid var(--accent);
+      padding: 1rem 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      margin: 1rem 0 1.25rem;
+      overflow-x: auto;
+      color: var(--text);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+    th {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      background: #26282b;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    ul.resource-list {
+      list-style: none;
+      display: grid;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+    ul.resource-list li::before {
+      content: "→ ";
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+
+    footer {
+      text-align: center;
+      padding: 2.5rem 0;
+      border-top: 1px solid var(--border);
+      color: var(--sub);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="https://monkeytypex.com/" class="brand">monkey<span>typeX</span></a>
+      <nav>
+        <a href="https://monkeytypex.com/">Live Test</a>
+        <a href="https://monkeytypex.com/blog/">Typing Guides</a>
+        <a href="https://monkeytypex.com/pages/about">About</a>
+        <a href="https://monkeytypex.com/pages/editorial-standards">Methodology</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="hero">
+        <h1>Minimalist, Zero-Latency Online Typing Speed Test</h1>
+        <p>
+          <strong>MonkeyTypeX</strong> is a distraction-free touch typing utility engineered in pure Vanilla JavaScript.
+          Measure your Net WPM, Raw WPM, accuracy, and consistency with zero sign-ups and 100% client-side privacy.
+        </p>
+      </div>
+
+      <!-- Static Visual Preview -->
+      <div class="preview-wrapper" aria-label="Static typing test interface preview">
+        <div class="toolbar">
+          <span>@ punctuation</span>
+          <span># numbers</span>
+          <span>|</span>
+          <span class="active">time</span>
+          <span>words</span>
+          <span>quote</span>
+          <span>|</span>
+          <span>15</span>
+          <span class="active">30</span>
+          <span>60</span>
+        </div>
+
+        <div class="typing-area">
+          <span class="done">speed and accuracy build naturally when you focus on rhythm</span>
+          <span class="err">insted</span>
+          <span class="done">of</span>
+          <span class="caret"></span>rushing every single keystroke across the home row during timed sprints and endurance sessions
+        </div>
+
+        <div class="preview-overlay">
+          <span class="preview-badge">Static UI Preview • Interactive engine runs on MonkeyTypeX.com</span>
+          <a href="https://monkeytypex.com/" class="btn-primary" target="_blank" rel="noopener">Launch Live Typing Test →</a>
+        </div>
+      </div>
+
+      <section>
+        <h2><span>01.</span> Core Architecture &amp; Features</h2>
+        <p>
+          Built without heavy front-end frameworks, <a href="https://monkeytypex.com/">MonkeyTypeX</a> prioritizes instant input registration and clean visual pacing for everyday typists, developers, and competitive speed runners.
+        </p>
+        <div class="grid">
+          <div class="card">
+            <h3>Zero-Framework Latency</h3>
+            <p>Pure Vanilla JavaScript registers keystrokes at hardware actuation speed without virtual DOM overhead or frame drops.</p>
+          </div>
+          <div class="card">
+            <h3>Web Audio Switch Acoustics</h3>
+            <p>Synthesizes mechanical switch sound profiles directly in the browser via the Web Audio API for crisp auditory feedback.</p>
+          </div>
+          <div class="card">
+            <h3>Flexible Practice Modes</h3>
+            <p>Switch between 15s Sprints, 30s Standard, 60s Endurance, fixed Word counts, and real-world Quote modes with optional punctuation and numbers.</p>
+          </div>
+          <div class="card">
+            <h3>100% Client-Side Privacy</h3>
+            <p>All keystroke telemetry and WPM calculations stay inside your local browser session. No login walls, no remote keylogging, and no clutter.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2><span>02.</span> Transparent WPM &amp; Consistency Math</h2>
+        <p>
+          MonkeyTypeX adheres to the international standard where <strong>1 word = 5 characters</strong> (including spaces and punctuation). This removes scoring distortion caused by short versus long vocabulary words.
+        </p>
+        <div class="formula-box">
+          Net WPM = ((Total Correct Keystrokes ÷ 5) - Uncorrected Errors) ÷ (Elapsed Seconds ÷ 60)
+        </div>
+        <p>
+          <strong>Raw WPM</strong> measures total keystrokes regardless of mistakes, while <strong>Consistency</strong> uses the inverted coefficient of variation across second-by-second WPM intervals—rewarding smooth, steady rhythm over erratic burst typing.
+        </p>
+      </section>
+
+      <section>
+        <h2><span>03.</span> Typing Speed Benchmarks (WPM)</h2>
+        <p>Use these standard tiers to gauge your current touch typing proficiency during 30-second and 60-second runs:</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Skill Tier</th>
+              <th>Net WPM Range</th>
+              <th>Target Accuracy</th>
+              <th>Typical Profile</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Beginner</td>
+              <td>20 – 39 WPM</td>
+              <td>90%+</td>
+              <td>Learning home-row placement and reducing look-downs</td>
+            </tr>
+            <tr>
+              <td>Average</td>
+              <td>40 – 59 WPM</td>
+              <td>94%+</td>
+              <td>Everyday office, academic, and general computer use</td>
+            </tr>
+            <tr>
+              <td>Productive</td>
+              <td>60 – 84 WPM</td>
+              <td>96%+</td>
+              <td>Touch typists, writers, and software developers</td>
+            </tr>
+            <tr>
+              <td>Fast</td>
+              <td>85 – 109 WPM</td>
+              <td>97%+</td>
+              <td>Experienced touch typists with strong muscle memory</td>
+            </tr>
+            <tr>
+              <td>Competitive</td>
+              <td>110+ WPM</td>
+              <td>98%+</td>
+              <td>High-cadence typists optimized for flow and low error rates</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2><span>04.</span> Research &amp; Touch Typing Guides</h2>
+        <p>Explore empirical typing studies, switch comparisons, and speed-building playbooks published by the MonkeyTypeX team:</p>
+        <ul class="resource-list">
+          <li><a href="https://monkeytypex.com/">Start a Free Typing Speed Test on MonkeyTypeX</a></li>
+          <li><a href="https://monkeytypex.com/blog/how-to-increase-typing-speed">How to Type 100+ WPM: Complete Touch Typing Playbook</a></li>
+          <li><a href="https://monkeytypex.com/blog/typing-speed-benchmarks-data-study">2026 Global Typing Speed Study (100,000 Tests Analyzed)</a></li>
+          <li><a href="https://monkeytypex.com/blog/what-is-monkeytype-guide">What is Monkeytype? Minimalist Typing Test Guide</a></li>
+          <li><a href="https://monkeytypex.com/pages/editorial-standards">Testing Methodology &amp; E-E-A-T Standards</a></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Documentation &amp; static preview for <a href="https://monkeytypex.com/">MonkeyTypeX.com</a> •
+        An independent educational touch typing utility.
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
